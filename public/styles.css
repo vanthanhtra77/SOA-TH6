@@ -1,0 +1,160 @@
+body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+
+.status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+
+.status-idle {
+    background: rgba(148, 163, 184, 0.2);
+    color: #cbd5e1;
+}
+
+.status-up {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+}
+
+.status-down {
+    background: rgba(244, 63, 94, 0.2);
+    color: #fda4af;
+}
+
+.step-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.step-tab:hover {
+    border-color: #818cf8;
+    background: #eef2ff;
+    color: #312e81;
+}
+
+.step-tab .step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    background: #e2e8f0;
+    color: #334155;
+    flex-shrink: 0;
+}
+
+.step-tab.active-step {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #ffffff;
+    border-color: #4f46e5;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+
+.step-tab.active-step .step-num {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+.step-tab.completed-step {
+    border-color: #6ee7b7;
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.step-tab.completed-step .step-num {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.progress-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    transition: all 0.2s ease;
+}
+
+.progress-step .prog-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    background: #e2e8f0;
+    color: #475569;
+    flex-shrink: 0;
+}
+
+.progress-step.running {
+    border-color: #fbbf24;
+    background: #fffbeb;
+}
+
+.progress-step.running .prog-dot {
+    background: #f59e0b;
+    color: #ffffff;
+}
+
+.progress-step.done {
+    border-color: #34d399;
+    background: #ecfdf5;
+}
+
+.progress-step.done .prog-dot {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.progress-step.error {
+    border-color: #fb7185;
+    background: #fff1f2;
+}
+
+.progress-step.error .prog-dot {
+    background: #f43f5e;
+    color: #ffffff;
+}
+
+.kpi-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 16px;
+    border-top: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+}
+
+#trace-console-body::-webkit-scrollbar-thumb {
+    background: #475569;
+}

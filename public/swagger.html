@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swagger UI — Bài Thực Hành Số 6 (SOA Workflow)</title>
+    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css">
+    <style>
+        body { margin: 0; background: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+        .top-banner {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 13px;
+        }
+        .top-banner a {
+            color: #34d399;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 6px 12px;
+            border: 1px solid #34d399;
+            border-radius: 8px;
+        }
+        .top-banner a:hover { background: #065f46; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="top-banner">
+        <div>
+            <strong>BÀI THỰC HÀNH SỐ 6 — SWAGGER UI KIỂM THỬ QUY TRÌNH SOA</strong>
+            <span style="color:#94a3b8; margin-left:8px;">Auth (:8000) • Product (:8001) • Order (:8002) • Reporting (:8003)</span>
+        </div>
+        <a href="index.html">← Quay lại Giao diện Web Client</a>
+    </div>
+    <div id="swagger-ui"></div>
+
+    <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+    <script>
+        window.onload = function () {
+            window.ui = SwaggerUIBundle({
+                url: './openapi.yaml',
+                dom_id: '#swagger-ui',
+                deepLinking: true,
+                persistAuthorization: true,
+                docExpansion: 'list',
+                defaultModelsExpandDepth: 1,
+                presets: [
+                    SwaggerUIBundle.presets.apis,
+                    SwaggerUIBundle.SwaggerUIStandalonePreset,
+                ],
+            });
+        };
+    </script>
+</body>
+</html>

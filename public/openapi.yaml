@@ -1,0 +1,378 @@
+openapi: 3.0.3
+info:
+  title: SOA Bài Thực Hành Số 6 — Quy Trình Bán Hàng & Kiểm Thử Dịch Vụ
+  version: 1.0.0
+  description: |
+    Đặc tả OpenAPI 3.0 cho trọn bộ quy trình bán hàng liên dịch vụ (SOA):
+    - **Bước 0:** Xác thực JWT tại Auth Service (`http://127.0.0.1:8000`) — bấm **Authorize** và dán `access_token` nhận được từ `POST /login`.
+    - **Bước 1:** Chọn sản phẩm (`GET http://127.0.0.1:8001/products`).
+    - **Bước 2:** Tạo đơn hàng (`POST :8002/orders`), thêm chi tiết đơn (`POST :8002/order_items`), cập nhật số lượng tồn kho (`PUT :8001/products/{id}`).
+    - **Bước 3:** Cập nhật trạng thái đơn hàng sau thanh toán & vận chuyển (`PUT :8002/orders/{id}` với `status: "completed"`).
+    - **Bước 4:** Tạo báo cáo đơn hàng & sản phẩm (`POST :8003/reports/orders`, `POST :8003/reports/products`).
+    - **Bước 5:** Thống kê bán hàng (`GET :8003/reports/orders`, `/orders/{id}`, `/products`, `/products/{id}`).
+
+servers:
+  - url: http://127.0.0.1:8000
+    description: Auth Service (TH2 - Port 8000)
+  - url: http://127.0.0.1:8001
+    description: Product Service (TH3 - Port 8001)
+  - url: http://127.0.0.1:8002
+    description: Order Service (TH4 - Port 8002)
+  - url: http://127.0.0.1:8003
+    description: Reporting Service (TH5 - Port 8003)
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+tags:
+  - name: "0. Auth Service (:8000)"
+    description: Đăng nhập & xác thực JWT (Bài TH2)
+  - name: "1. Product Service (:8001)"
+    description: Chọn sản phẩm & cập nhật tồn kho (Bài TH3)
+  - name: "2. Order Service (:8002)"
+    description: Tạo đơn hàng, thêm mặt hàng & cập nhật trạng thái (Bài TH4)
+  - name: "3. Reporting Service (:8003)"
+    description: Tạo báo cáo & thống kê bán hàng (Bài TH5)
+
+paths:
+  /login:
+    post:
+      tags: ["0. Auth Service (:8000)"]
+      summary: Đăng nhập lấy JWT Token (mật khẩu mã hóa Base64)
+      servers:
+        - url: http://127.0.0.1:8000
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userName, password]
+              properties:
+                userName:
+                  type: string
+                  example: student
+                password:
+                  type: string
+                  description: Mật khẩu dạng Base64 (`123456` -> `MTIzNDU2`)
+                  example: MTIzNDU2
+      responses:
+        '200':
+          description: Đăng nhập thành công, trả về `access_token`
+
+  /auth:
+    get:
+      tags: ["0. Auth Service (:8000)"]
+      summary: Xác minh JWT Token hiện tại
+      servers:
+        - url: http://127.0.0.1:8000
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Token hợp lệ
+        '401':
+          description: Thiếu hoặc token không hợp lệ
+
+  /products:
+    get:
+      tags: ["1. Product Service (:8001)"]
+      summary: "Bước 1: Lấy danh sách sản phẩm"
+      servers:
+        - url: http://127.0.0.1:8001
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Danh sách tất cả sản phẩm và tồn kho
+
+  /products/{id}:
+    put:
+      tags: ["1. Product Service (:8001)"]
+      summary: "Bước 2c: Cập nhật lại số lượng tồn kho sản phẩm"
+      servers:
+        - url: http://127.0.0.1:8001
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity:
+                  type: integer
+                  example: 13
+      responses:
+        '200':
+          description: Cập nhật tồn kho thành công
+
+  /orders:
+    get:
+      tags: ["2. Order Service (:8002)"]
+      summary: Lấy danh sách đơn hàng
+      servers:
+        - url: http://127.0.0.1:8002
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Danh sách đơn hàng kèm items
+    post:
+      tags: ["2. Order Service (:8002)"]
+      summary: "Bước 2a: Khởi tạo đơn hàng mới (customer_name, customer_email)"
+      servers:
+        - url: http://127.0.0.1:8002
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_name, customer_email]
+              properties:
+                customer_name:
+                  type: string
+                  example: Nguyễn Văn An
+                customer_email:
+                  type: string
+                  example: nguyenvanan@example.com
+                shipping_address:
+                  type: string
+                  example: 144 Xuân Thủy, Cầu Giấy, Hà Nội
+                notes:
+                  type: string
+                  example: Đặt hàng kiểm thử TH6
+      responses:
+        '201':
+          description: Khởi tạo đơn hàng thành công (trả về `data.id`)
+
+  /order_items:
+    post:
+      tags: ["2. Order Service (:8002)"]
+      summary: "Bước 2b: Thêm danh sách sản phẩm vào đơn hàng"
+      servers:
+        - url: http://127.0.0.1:8002
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id, items]
+              properties:
+                order_id:
+                  type: integer
+                  example: 1
+                skip_stock_deduction:
+                  type: boolean
+                  description: Đặt `true` trong quy trình TH6 để tránh trừ kho đúp khi bước sau gọi `PUT /products/{id}`
+                  example: true
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [product_id, quantity, unit_price]
+                    properties:
+                      product_id:
+                        type: integer
+                        example: 1
+                      quantity:
+                        type: integer
+                        example: 2
+                      unit_price:
+                        type: number
+                        example: 29990000
+      responses:
+        '201':
+          description: Thêm mặt hàng vào đơn thành công
+
+  /orders/{id}:
+    put:
+      tags: ["2. Order Service (:8002)"]
+      summary: "Bước 3: Cập nhật trạng thái đơn hàng sau thanh toán & vận chuyển"
+      servers:
+        - url: http://127.0.0.1:8002
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [pending, confirmed, shipping, completed, cancelled]
+                  example: completed
+      responses:
+        '200':
+          description: Cập nhật trạng thái đơn hàng thành công
+
+  /reports/orders:
+    post:
+      tags: ["3. Reporting Service (:8003)"]
+      summary: "Bước 4a: Tạo báo cáo đơn hàng"
+      servers:
+        - url: http://127.0.0.1:8003
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id, items]
+              properties:
+                order_id:
+                  type: integer
+                  example: 1
+                auto_create_product_reports:
+                  type: boolean
+                  example: false
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [product_id, total_sold, revenue, cost]
+                    properties:
+                      product_id:
+                        type: integer
+                        example: 1
+                      total_sold:
+                        type: integer
+                        example: 2
+                      revenue:
+                        type: number
+                        example: 59980000
+                      cost:
+                        type: number
+                        example: 41986000
+      responses:
+        '201':
+          description: Tạo báo cáo đơn hàng thành công
+    get:
+      tags: ["3. Reporting Service (:8003)"]
+      summary: "Bước 5a: Thống kê danh sách báo cáo đơn hàng"
+      servers:
+        - url: http://127.0.0.1:8003
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Danh sách báo cáo đơn hàng
+
+  /reports/orders/{id}:
+    get:
+      tags: ["3. Reporting Service (:8003)"]
+      summary: "Bước 5b: Chi tiết báo cáo một đơn hàng"
+      servers:
+        - url: http://127.0.0.1:8003
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Chi tiết báo cáo đơn hàng
+
+  /reports/products:
+    post:
+      tags: ["3. Reporting Service (:8003)"]
+      summary: "Bước 4b: Tạo báo cáo sản phẩm"
+      servers:
+        - url: http://127.0.0.1:8003
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                order_report_id:
+                  type: integer
+                  example: 1
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [product_id, total_sold, revenue, cost]
+                    properties:
+                      product_id:
+                        type: integer
+                        example: 1
+                      total_sold:
+                        type: integer
+                        example: 2
+                      revenue:
+                        type: number
+                        example: 59980000
+                      cost:
+                        type: number
+                        example: 41986000
+      responses:
+        '201':
+          description: Tạo báo cáo sản phẩm thành công
+    get:
+      tags: ["3. Reporting Service (:8003)"]
+      summary: "Bước 5c: Thống kê danh sách báo cáo sản phẩm"
+      servers:
+        - url: http://127.0.0.1:8003
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Danh sách báo cáo sản phẩm
+
+  /reports/products/{id}:
+    get:
+      tags: ["3. Reporting Service (:8003)"]
+      summary: "Bước 5d: Chi tiết báo cáo một sản phẩm"
+      servers:
+        - url: http://127.0.0.1:8003
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Chi tiết báo cáo sản phẩm
